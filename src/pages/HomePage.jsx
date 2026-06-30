@@ -21,7 +21,7 @@ export default function HomePage() {
   const { creditos, loading: lk } = useCreditos()
 
   const totalAhorro = cuentas.reduce((s, c) => s + toNumber(c.saldo), 0)
-  const totalDeuda = creditos.reduce((s, c) => s + toNumber(c.pago_pendiente), 0)
+  const totalDeuda = creditos.reduce((s, c) => s + toNumber(c.saldo_capital), 0)
 
   const acciones = [
     { icon: Send, label: 'Transferencias propias', to: '/operaciones/transferencia' },
@@ -97,13 +97,19 @@ export default function HomePage() {
         ) : (
           <ul className="bbva-prodlist">
             {creditos.map((c) => (
-              <li key={c.codcuentacredito} onClick={() => navigate(`/cuentas/credito/${c.codcuentacredito}/cuotas`)}>
+              <li
+                key={c.codcuentacredito}
+                onClick={() =>
+                  c.calificacion !== 'En Evaluación' &&
+                  navigate(`/cuentas/credito/${c.codcuentacredito}/cuotas`)
+                }
+              >
                 <div className="bbva-prod-info">
                   <strong>{c.codcuentacredito}</strong>
                   <small>Consumo · <Badge estado={c.calificacion || 'Normal'} tone={c.dias_atraso > 0 ? 'red' : undefined} /></small>
                 </div>
                 <div className="bbva-prod-amt">
-                  <Money value={c.pago_pendiente} />
+                  <Money value={c.saldo_capital} />
                   <ChevronRight size={16} />
                 </div>
               </li>

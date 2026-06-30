@@ -22,6 +22,8 @@ npm install
 npm run dev
 ```
 
+11200001
+
 La app queda disponible en **http://localhost:5174**.
 
 ### Variable de entorno

@@ -10,6 +10,7 @@ import Money from '../components/ui/Money.jsx'
 import Badge from '../components/ui/Badge.jsx'
 import Alert from '../components/ui/Alert.jsx'
 
+
 export default function CuotasCreditoPage() {
   const { cod } = useParams()
   const navigate = useNavigate()
@@ -17,13 +18,13 @@ export default function CuotasCreditoPage() {
 
   const proxima = cuotas.find((c) => !c.pagada)
 
+
   const columns = [
     { key: 'nrocuota', header: 'N° Cuota', render: (c) => <strong>{c.nrocuota}</strong> },
-    { key: 'fecha_vencimiento', header: 'Vencimiento', render: (c) => formatDate(c.fecha_vencimiento) },
-    { key: 'monto_cuota', header: 'Monto cuota', align: 'right', render: (c) => <Money value={c.monto_cuota} /> },
-    { key: 'monto_saldo', header: 'Saldo', align: 'right', render: (c) => <Money value={c.monto_saldo} /> },
-    { key: 'dias_atraso', header: 'Días atraso', align: 'center', render: (c) => (c.dias_atraso > 0 ? <Badge estado={`${c.dias_atraso}`} tone="red" /> : '0') },
-    { key: 'estado', header: 'Estado', render: (c) => <Badge estado={c.pagada ? 'Pagada' : (c.estado === '02' ? 'Vencida' : 'Vigente')} /> },
+    { key: 'monto_saldo', header: 'Cuota', align: 'right', render: (c) => <Money value={c.dias_atraso} /> },
+    { key: 'monto_cuota', header: 'Capital', align: 'right', render: (c) => <Money value={c.monto_cuota} /> },
+    { key: 'monto_saldo', header: 'Interes', align: 'right', render: (c) => <Money value={c.monto_saldo} /> },
+    { key: 'monto_saldo', header: 'Saldo', align: 'right', render: (c) => <Money value={c.estado} /> },
   ]
 
   return (
@@ -50,10 +51,11 @@ export default function CuotasCreditoPage() {
       {proxima && (
         <Alert tipo="info">
           Próxima cuota pendiente: <strong>N° {proxima.nrocuota}</strong> · vence el{' '}
-          <strong>{formatDate(proxima.fecha_vencimiento)}</strong> · monto <Money value={proxima.monto_cuota} />
+          <strong>{formatDate(proxima.fecha_vencimiento)}</strong> · monto <Money value={proxima.dias_atraso} />
         </Alert>
       )}
 
+      <br />
       <Card title="Cronograma" icon={<CalendarDays size={18} />}>
         {loading ? (
           <Loader text="Cargando cronograma…" />

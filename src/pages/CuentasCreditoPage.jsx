@@ -15,7 +15,7 @@ export default function CuentasCreditoPage() {
   const { creditos, loading, error, recargar } = useCreditos()
   const navigate = useNavigate()
 
-  const totalDeuda = creditos.reduce((s, c) => s + toNumber(c.pago_pendiente), 0)
+  const totalDeuda = creditos.reduce((s, c) => s + toNumber(c.saldo_capital), 0)
 
   const acciones = [
     { icon: Receipt, label: 'Pago de crédito', to: '/operaciones/pago-credito' },
@@ -23,19 +23,26 @@ export default function CuentasCreditoPage() {
   ]
 
   const columns = [
-    { key: 'codcuentacredito', header: 'Tipo y número', render: (r) => (
+    { key: 'codcuentacredito', header: 'Solicitud', render: (r) => (
       <div className="bbva-cell-prod"><strong>{r.codcuentacredito}</strong><small>CONSUMO</small></div>
     ) },
-    { key: 'fecha_desembolso', header: 'Desembolso', render: (r) => formatDate(r.fecha_desembolso) },
-    { key: 'saldo_capital', header: 'Saldo capital', align: 'right', render: (r) => <Money value={r.saldo_capital} /> },
-    { key: 'pago_pendiente', header: 'Pago pendiente', align: 'right', render: (r) => <Money value={r.pago_pendiente} /> },
-    { key: 'dias_atraso', header: 'Días atraso', align: 'center', render: (r) => (r.dias_atraso > 0 ? <Badge estado={`${r.dias_atraso}`} tone="red" /> : '0') },
-    { key: 'calificacion', header: 'Calificación', render: (r) => <Badge estado={r.calificacion || 'Normal'} tone={r.dias_atraso > 0 ? 'red' : undefined} /> },
-    { key: 'cuotas', header: '', align: 'center', render: (r) => (
-      <button className="bbva-btn-ghost sm" onClick={() => navigate(`/cuentas/credito/${r.codcuentacredito}/cuotas`)}>
-        <ListChecks size={14} /> Ver cuotas
-      </button>
-    ) },
+    { key: 'saldo_capital', header: 'Monto solicitado', align: 'right', render: (r) => <Money value={r.saldo_capital} /> },
+    { key: 'pago_pendiente', header: 'Plazos', align: 'right', render: (r) => r.pago_pendiente  },
+    { key: 'calificacion', header: 'Estado', render: (r) => <Badge estado={r.calificacion || 'En Evaluación'} tone={r.dias_atraso > 0 ? 'red' : undefined} /> },
+    {
+      key: 'cuotas',
+      header: '',
+      align: 'center',
+      render: (r) =>
+        r.calificacion === 'En Evaluación' ? null : (
+          <button
+            className="bbva-btn-ghost sm"
+            onClick={() => navigate(`/cuentas/credito/${r.codcuentacredito}/cuotas`)}
+          >
+            <ListChecks size={14} /> Ver cuotas
+          </button>
+        ),
+    }
   ]
 
 
@@ -44,7 +51,7 @@ export default function CuentasCreditoPage() {
       <div className="bbva-cell-prod"><strong>{r.codcuentacredito}</strong><small>CONSUMO</small></div>
     ) },
     { key: 'monto', header: 'Monto', render: (r) => formatDate(r.fecha_desembolso) },
-    { key: 'estado', header: 'Calificación', render: (r) => <Badge estado={r.calificacion || 'Normal'} tone={r.dias_atraso > 0 ? 'red' : undefined} /> },
+    { key: 'estado', header: 'Calificación', render: (r) => <Badge estado={r.calificacion || 'En Evaluación'} tone={r.dias_atraso > 0 ? 'red' : undefined} /> },
     { key: 'cuotas', header: '', align: 'center', render: (r) => (
       <button className="bbva-btn-ghost sm" onClick={() => navigate(`/cuentas/credito/${r.codcuentacredito}/cuotas`)}>
         <ListChecks size={14} /> Ver cuotas
@@ -79,7 +86,7 @@ export default function CuentasCreditoPage() {
       </Card> */}
 
 
-      <Card title="Mis créditos" icon={<CreditCard size={18} />}>
+      <Card title="Mis prestamos" icon={<CreditCard size={18} />}>
         {loading ? (
           <Loader text="Cargando créditos…" />
         ) : (
@@ -88,7 +95,7 @@ export default function CuentasCreditoPage() {
               emptyText="No registra créditos vigentes." />
             {creditos.length > 0 && (
               <div className="bbva-prodlist-total">
-                <span>Saldo pendiente total</span>
+                <span>Total de prestamos</span>
                 <Money value={totalDeuda} className="bbva-money-strong" />
               </div>
             )}
